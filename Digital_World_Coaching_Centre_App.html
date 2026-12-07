@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital World Coaching Centre</title>
+<style>
+:root{--blue:#174ea6;--blue2:#2563eb;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#123b7a,#2563eb);color:white;padding:18px 16px}
+.head{max-width:1150px;margin:auto;display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:13px;background:#fff;color:#174ea6;display:grid;place-items:center;font-weight:900;font-size:18px}
+h1{font-size:20px;margin:0 0 4px}header p{margin:0;font-size:13px;opacity:.9}
+nav{display:flex;gap:7px;overflow:auto;padding:10px max(12px,calc((100% - 1150px)/2));background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;border:0;background:#eef2ff;color:#1e3a8a;padding:10px 13px;border-radius:9px;font-weight:700}
+nav button.active{background:var(--blue);color:white}
+main{max-width:1150px;margin:18px auto;padding:0 13px 35px}.page{display:none}.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:15px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 2px 8px #0f172a08}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:7px;color:var(--blue)}
+.panel{margin-bottom:14px}.panel h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form .fields{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:white;font:inherit;font-size:14px;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#e8eef9;color:#1e40af}button.danger{background:#fee2e2;color:#991b1b}button.green{background:#15803d}
+button:active{transform:scale(.98)}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line)}th{background:#f8fafc;color:#475569}
+.tag{display:inline-block;background:#e0eafe;color:#1e40af;padding:4px 7px;border-radius:20px;font-size:11px;font-weight:700}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{max-width:280px}
+.notice{background:#eff6ff;border:1px solid #bfdbfe;padding:11px;border-radius:10px;font-size:13px;color:#1e40af;margin-bottom:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:720px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}form .fields{grid-template-columns:1fr}h1{font-size:18px}.stat strong{font-size:22px}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.page{display:none!important}.page.active{display:block!important}.panel,.stat{box-shadow:none;border:1px solid #aaa}main{margin:0;max-width:none}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="logo">DW</div><div><h1>Digital World Coaching Centre</h1><p>Gandajori, Sarath, Deoghar, Jharkhand · JAC Board · Class 5–10</p></div></div></header>
+<nav class="no-print" id="nav">
+<button class="active" data-page="dashboard">डैशबोर्ड</button><button data-page="students">विद्यार्थी</button><button data-page="fees">फीस</button><button data-page="attendance">उपस्थिति</button><button data-page="tests">टेस्ट / रिजल्ट</button><button data-page="reports">रिपोर्ट / बैकअप</button><button data-page="settings">सेटिंग</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<div class="cards">
+<div class="stat"><small>कुल विद्यार्थी</small><strong id="totalStudents">0 / 45</strong></div>
+<div class="stat"><small>इस महीने फीस संग्रह</small><strong id="monthIncome">₹0</strong></div>
+<div class="stat"><small>इस महीने बकाया</small><strong id="monthDue">₹0</strong></div>
+<div class="stat"><small>मासिक संभावित फीस</small><strong>₹13,500</strong></div>
+</div>
+<div class="panel"><h2>बैच के अनुसार विद्यार्थी</h2><div class="tablewrap"><table><thead><tr><th>बैच</th><th>कक्षा</th><th>विद्यार्थी</th><th>मासिक फीस</th><th>क्षमता</th></tr></thead><tbody id="batchSummary"></tbody></table></div></div>
+<div class="grid2">
+<div class="panel"><h2>आज की जानकारी</h2><p class="muted" id="todayText"></p><div id="todaySummary" class="muted">आज की उपस्थिति अभी दर्ज नहीं हुई है।</div></div>
+<div class="panel"><h2>त्वरित काम</h2><div class="actions no-print"><button onclick="showPage('students')">+ नया एडमिशन</button><button class="secondary" onclick="showPage('fees')">फीस जमा करें</button><button class="secondary" onclick="showPage('attendance')">उपस्थिति लगाएं</button></div><p class="muted">यह ऐप आपके इसी डिवाइस के ब्राउज़र में डेटा सेव करता है। नियमित बैकअप डाउनलोड करें।</p></div>
+</div>
+</section>
+
+<section id="students" class="page">
+<div class="panel"><h2>नया विद्यार्थी एडमिशन</h2>
+<form id="studentForm"><div class="fields">
+<div><label>विद्यार्थी का नाम *</label><input name="name" required placeholder="पूरा नाम"></div>
+<div><label>पिता / माता का नाम</label><input name="guardian" placeholder="अभिभावक का नाम"></div>
+<div><label>कक्षा *</label><select name="class" required><option value="">कक्षा चुनें</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+<div><label>बैच *</label><select name="batch" required><option value="">बैच चुनें</option><option value="1">बैच 1 (कक्षा 5–6)</option><option value="2">बैच 2 (कक्षा 7–8)</option><option value="3">बैच 3 (कक्षा 9–10)</option></select></div>
+<div><label>मोबाइल नंबर</label><input name="phone" inputmode="numeric" maxlength="10" placeholder="10 अंकों का नंबर"></div>
+<div><label>गांव</label><input name="village" placeholder="गांव का नाम"></div>
+<div><label>एडमिशन तारीख</label><input name="admission" type="date" id="admissionDate"></div>
+<div><label>मासिक फीस (₹)</label><input name="fee" type="number" min="0" value="300" required></div>
+</div><div class="actions"><button type="submit">विद्यार्थी जोड़ें</button><button type="reset" class="secondary">फॉर्म साफ करें</button></div></form></div>
+<div class="panel"><h2>विद्यार्थी सूची</h2><div class="toolbar no-print"><input id="studentSearch" placeholder="नाम / मोबाइल से खोजें"><select id="batchFilter"><option value="">सभी बैच</option><option value="1">बैच 1</option><option value="2">बैच 2</option><option value="3">बैच 3</option></select><button class="secondary" onclick="print()">प्रिंट</button></div><div class="tablewrap"><table><thead><tr><th>नाम</th><th>कक्षा / बैच</th><th>अभिभावक</th><th>मोबाइल</th><th>फीस</th><th class="no-print">काम</th></tr></thead><tbody id="studentRows"></tbody></table></div></div>
+</section>
+
+<section id="fees" class="page">
+<div class="panel"><h2>फीस जमा करें</h2><form id="feeForm"><div class="fields">
+<div><label>विद्यार्थी *</label><select name="student" id="feeStudent" required><option value="">विद्यार्थी चुनें</option></select></div>
+<div><label>महीना *</label><input name="month" type="month" id="feeMonth" required></div>
+<div><label>जमा राशि (₹) *</label><input name="amount" type="number" min="1" required value="300"></div>
+<div><label>जमा तारीख</label><input name="date" type="date" id="feeDate"></div>
+<div><label>भुगतान का तरीका</label><select name="method"><option>नकद</option><option>UPI</option><option>बैंक</option><option>अन्य</option></select></div>
+<div><label>रसीद / नोट</label><input name="note" placeholder="वैकल्पिक"></div>
+</div><div class="actions"><button type="submit">फीस सेव करें</button></div></form></div>
+<div class="panel"><h2>फीस रिकॉर्ड</h2><div class="toolbar no-print"><input id="feeSearch" placeholder="विद्यार्थी का नाम खोजें"><input id="feeFilterMonth" type="month"><button class="secondary" onclick="print()">प्रिंट / PDF</button></div><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>विद्यार्थी</th><th>महीना</th><th>राशि</th><th>तरीका</th><th class="no-print">काम</th></tr></thead><tbody id="feeRows"></tbody></table></div></div>
+</section>
+
+<section id="attendance" class="page">
+<div class="panel"><h2>दैनिक उपस्थिति</h2><div class="fields">
+<div><label>तारीख</label><input type="date" id="attDate"></div><div><label>बैच</label><select id="attBatch"><option value="1">बैच 1 (5–6)</option><option value="2">बैच 2 (7–8)</option><option value="3">बैच 3 (9–10)</option></select></div>
+</div><div class="actions no-print"><button onclick="loadAttendance()">विद्यार्थी दिखाएं</button><button class="secondary" onclick="saveAttendance()">उपस्थिति सेव करें</button></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>विद्यार्थी</th><th>कक्षा</th><th>स्थिति</th></tr></thead><tbody id="attendanceRows"><tr><td colspan="3" class="empty">बैच चुनकर विद्यार्थी दिखाएं।</td></tr></tbody></table></div></div>
+<div class="panel"><h2>उपस्थिति रिपोर्ट</h2><div class="toolbar no-print"><input type="month" id="attMonth"><button class="secondary" onclick="attendanceReport()">रिपोर्ट देखें</button><button class="secondary" onclick="print()">प्रिंट</button></div><div id="attendanceReportBox" class="muted">महीना चुनकर रिपोर्ट देखें।</div></div>
+</section>
+
+<section id="tests" class="page">
+<div class="panel"><h2>टेस्ट के अंक दर्ज करें</h2><form id="testForm"><div class="fields">
+<div><label>विद्यार्थी *</label><select name="student" id="testStudent" required><option value="">विद्यार्थी चुनें</option></select></div>
+<div><label>विषय *</label><select name="subject" required><option>हिंदी</option><option>अंग्रेजी</option><option>गणित</option><option>विज्ञान</option><option>सामाजिक विज्ञान</option><option>संस्कृत</option><option>GK</option></select></div>
+<div><label>टेस्ट तारीख</label><input name="date" type="date" id="testDate"></div>
+<div><label>प्राप्त अंक *</label><input name="marks" type="number" min="0" required></div>
+<div><label>कुल अंक *</label><input name="total" type="number" min="1" value="100" required></div>
+<div><label>टेस्ट / अध्याय</label><input name="title" placeholder="जैसे: अध्याय 1 टेस्ट"></div>
+</div><div class="actions"><button type="submit">अंक सेव करें</button></div></form></div>
+<div class="panel"><h2>रिजल्ट रिकॉर्ड</h2><div class="toolbar no-print"><input id="testSearch" placeholder="विद्यार्थी का नाम खोजें"><button class="secondary" onclick="print()">प्रिंट / PDF</button></div><div class="tablewrap"><table><thead><tr><th>तारीख</th><th>विद्यार्थी</th><th>कक्षा</th><th>विषय</th><th>अंक</th><th>प्रतिशत</th><th class="no-print">काम</th></tr></thead><tbody id="testRows"></tbody></table></div></div>
+</section>
+
+<section id="reports" class="page">
+<div class="panel"><h2>रिपोर्ट और बैकअप</h2><p class="muted">अपने डेटा की कॉपी सुरक्षित रखें। नया मोबाइल या ब्राउज़र इस्तेमाल करने से पहले बैकअप डाउनलोड करें।</p><div class="actions no-print"><button onclick="exportBackup()">पूरा बैकअप डाउनलोड (JSON)</button><button class="secondary" onclick="exportStudents()">विद्यार्थी Excel/CSV</button><button class="secondary" onclick="exportFees()">फीस Excel/CSV</button><button class="secondary" onclick="print()">रिपोर्ट प्रिंट / PDF</button></div></div>
+<div class="panel"><h2>बैकअप से डेटा वापस लाएं</h2><label>पहले डाउनलोड की गई JSON बैकअप फाइल चुनें</label><input type="file" id="restoreFile" accept=".json,application/json"><div class="actions no-print"><button class="danger" onclick="restoreBackup()">बैकअप इम्पोर्ट करें</button></div><p class="muted">इम्पोर्ट करने पर वर्तमान डेटा बदल जाएगा। पहले मौजूदा डेटा का बैकअप जरूर लें।</p></div>
+<div class="panel"><h2>कोचिंग की जानकारी</h2><p><b>नाम:</b> Digital World Coaching Centre</p><p><b>स्थान:</b> Gandajori, Sarath, Deoghar, Jharkhand</p><p><b>बोर्ड:</b> JAC Board</p><p><b>बैच:</b> 1 (5–6), 2 (7–8), 3 (9–10)</p><p><b>मासिक फीस:</b> ₹300 प्रति विद्यार्थी</p></div>
+</section>
+
+<section id="settings" class="page">
+<div class="panel"><h2>सॉफ्टवेयर सेटिंग</h2><p class="muted">डिफॉल्ट फीस ₹300 और प्रत्येक बैच की क्षमता 15 विद्यार्थी निर्धारित है।</p><div class="fields"><div><label>मासिक फीस (₹)</label><input type="number" id="defaultFee" value="300" min="0"></div><div><label>प्रति बैच क्षमता</label><input type="number" id="batchCapacity" value="15" min="1"></div></div><div class="actions"><button onclick="saveSettings()">सेटिंग सेव करें</button></div><p class="muted">ध्यान दें: पहले से दर्ज विद्यार्थियों की फीस अपने आप नहीं बदलेगी।</p></div>
+<div class="panel"><h2>डेटा सुरक्षा</h2><p class="muted">यह ऑफलाइन HTML ऐप है। डेटा इसी डिवाइस और ब्राउज़र में रहता है। ब्राउज़र का डेटा/कैश साफ करने से रिकॉर्ड मिट सकते हैं। नियमित बैकअप रखें।</p><button class="danger no-print" onclick="clearAll()">सारा डेटा मिटाएं</button></div>
+</section>
+</main>
+<footer>Digital World Coaching Centre · Offline Coaching Management App</footer>
+<script>
+const KEY='dw_coaching_v1';
+let db={students:[],fees:[],attendance:[],tests:[],settings:{fee:300,capacity:15}};
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const monthNow=()=>today().slice(0,7);
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)db={...db,...x,settings:{...db.settings,...x.settings}}}catch(e){}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function batchName(b){return ({1:'बैच 1 (5–6)',2:'बैच 2 (7–8)',3:'बैच 3 (9–10)'})[b]||'—'}
+function student(id){return db.students.find(s=>s.id===id)}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='attendance')loadAttendance();window.scrollTo(0,0)}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
+function render(){
+$('totalStudents').textContent=db.students.length+' / '+(db.settings.capacity*3);
+const mi=monthNow();const inc=db.fees.filter(f=>f.month===mi).reduce((a,f)=>a+Number(f.amount),0);
+$('monthIncome').textContent=money(inc);
+const due=db.students.reduce((sum,s)=>{const paid=db.fees.filter(f=>f.student===s.id&&f.month===mi).reduce((a,f)=>a+Number(f.amount),0);return sum+Math.max(0,Number(s.fee)-paid)},0);
+$('monthDue').textContent=money(due);
+$('batchSummary').innerHTML=[1,2,3].map(b=>{let n=db.students.filter(s=>s.batch==b).length;return `<tr><td>${batchName(b)}</td><td>${b==1?'5–6':b==2?'7–8':'9–10'}</td><td>${n}</td><td>${money(db.students.filter(s=>s.batch==b).reduce((a,s)=>a+Number(s.fee),0))}</td><td>${db.settings.capacity}</td></tr>`}).join('');
+$('todayText').textContent=new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const todays=db.attendance.filter(a=>a.date===today());$('todaySummary').textContent=todays.length?`आज ${todays.length} उपस्थिति रिकॉर्ड सेव हैं।`:'आज की उपस्थिति अभी दर्ज नहीं हुई है।';
+const q=($('studentSearch')?.value||'').toLowerCase(),bf=$('batchFilter')?.value||'';
+$('studentRows').innerHTML=db.students.filter(s=>(!bf||s.batch==bf)&&(`${s.name} ${s.phone||''}`.toLowerCase().includes(q))).map(s=>`<tr><td><b>${esc(s.name)}</b><br><span class="muted">${esc(s.village||'')}</span></td><td>${esc(s.class)}वीं<br><span class="tag">${batchName(s.batch)}</span></td><td>${esc(s.guardian||'—')}</td><td>${esc(s.phone||'—')}</td><td>${money(s.fee)}</td><td class="no-print"><button class="danger" onclick="deleteStudent('${s.id}')">हटाएं</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">अभी कोई विद्यार्थी दर्ज नहीं है।</td></tr>';
+const opts='<option value="">विद्यार्थी चुनें</option>'+db.students.map(s=>`<option value="${s.id}">${esc(s.name)} – कक्षा ${s.class}</option>`).join('');
+$('feeStudent').innerHTML=opts;$('testStudent').innerHTML=opts;
+const fq=($('feeSearch')?.value||'').toLowerCase(),fm=$('feeFilterMonth')?.value||'';
+$('feeRows').innerHTML=db.fees.filter(f=>(!fm||f.month===fm)&&((student(f.student)?.name||'').toLowerCase().includes(fq))).slice().reverse().map(f=>`<tr><td>${esc(f.date)}</td><td>${esc(student(f.student)?.name||'हटाया गया')}</td><td>${esc(f.month)}</td><td>${money(f.amount)}</td><td>${esc(f.method)}</td><td class="no-print"><button class="danger" onclick="deleteFee('${f.id}')">हटाएं</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">फीस रिकॉर्ड उपलब्ध नहीं है।</td></tr>';
+const tq=($('testSearch')?.value||'').toLowerCase();
+$('testRows').innerHTML=db.tests.filter(t=>(student(t.student)?.name||'').toLowerCase().includes(tq)).slice().reverse().map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(student(t.student)?.name||'हटाया गया')}</td><td>${esc(student(t.student)?.class||'')}</td><td>${esc(t.subject)}</td><td>${t.marks}/${t.total}</td><td>${(100*t.marks/t.total).toFixed(1)}%</td><td class="no-print"><button class="danger" onclick="deleteTest('${t.id}')">हटाएं</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">अभी टेस्ट अंक दर्ज नहीं हैं।</td></tr>';
+}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+$('studentForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),c=f.get('class'),b=f.get('batch');if((b==1&&![ '5','6'].includes(c))||(b==2&&![ '7','8'].includes(c))||(b==3&&![ '9','10'].includes(c))){alert('चुनी गई कक्षा और बैच का मिलान सही नहीं है।');return}if(db.students.filter(s=>s.batch==b).length>=db.settings.capacity){alert('इस बैच की क्षमता पूरी हो गई है।');return}db.students.push({id:id(),name:f.get('name').trim(),guardian:f.get('guardian'),class:c,batch:b,phone:f.get('phone'),village:f.get('village'),admission:f.get('admission')||today(),fee:Number(f.get('fee'))});e.target.reset();$('admissionDate').value=today();save();alert('विद्यार्थी सफलतापूर्वक जोड़ दिया गया।')});
+function deleteStudent(x){if(confirm('इस विद्यार्थी को हटाएं? पुराने फीस/टेस्ट रिकॉर्ड रहेंगे।')){db.students=db.students.filter(s=>s.id!==x);save()}}
+$('feeForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);db.fees.push({id:id(),student:f.get('student'),month:f.get('month'),amount:Number(f.get('amount')),date:f.get('date')||today(),method:f.get('method'),note:f.get('note')});e.target.reset();$('feeMonth').value=monthNow();$('feeDate').value=today();save();alert('फीस रिकॉर्ड सेव हो गया।')});
+function deleteFee(x){if(confirm('यह फीस रिकॉर्ड हटाएं?')){db.fees=db.fees.filter(f=>f.id!==x);save()}}
+$('testForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),m=Number(f.get('marks')),t=Number(f.get('total'));if(m>t){alert('प्राप्त अंक कुल अंकों से अधिक नहीं हो सकते।');return}db.tests.push({id:id(),student:f.get('student'),subject:f.get('subject'),date:f.get('date')||today(),marks:m,total:t,title:f.get('title')});e.target.reset();$('testDate').value=today();save();alert('टेस्ट अंक सेव हो गए।')});
+function deleteTest(x){if(confirm('टेस्ट रिकॉर्ड हटाएं?')){db.tests=db.tests.filter(t=>t.id!==x);save()}}
+function loadAttendance(){const date=$('attDate').value||today(),b=$('attBatch').value;const old=db.attendance.filter(a=>a.date===date);$('attendanceRows').innerHTML=db.students.filter(s=>s.batch==b).map(s=>{let a=old.find(x=>x.student===s.id);return `<tr><td>${esc(s.name)}</td><td>${s.class}</td><td><select data-student="${s.id}" class="attStatus"><option ${!a||a.status==='उपस्थित'?'selected':''}>उपस्थित</option><option ${a?.status==='अनुपस्थित'?'selected':''}>अनुपस्थित</option><option ${a?.status==='छुट्टी'?'selected':''}>छुट्टी</option></select></td></tr>`}).join('')||'<tr><td colspan="3" class="empty">इस बैच में विद्यार्थी नहीं हैं।</td></tr>'}
+function saveAttendance(){const date=$('attDate').value||today();document.querySelectorAll('.attStatus').forEach(el=>{const sid=el.dataset.student;db.attendance=db.attendance.filter(a=>!(a.date===date&&a.student===sid));db.attendance.push({date,student:sid,status:el.value})});save();alert('उपस्थिति सेव हो गई।')}
+function attendanceReport(){const m=$('attMonth').value;if(!m){alert('महीना चुनें।');return}const list=db.students.map(s=>{const rec=db.attendance.filter(a=>a.student===s.id&&a.date.startsWith(m));return `<tr><td>${esc(s.name)}</td><td>${s.class}</td><td>${rec.filter(a=>a.status==='उपस्थित').length}</td><td>${rec.filter(a=>a.status==='अनुपस्थित').length}</td><td>${rec.filter(a=>a.status==='छुट्टी').length}</td></tr>`}).join('');$('attendanceReportBox').innerHTML=`<div class="tablewrap"><table><thead><tr><th>नाम</th><th>कक्षा</th><th>उपस्थित</th><th>अनुपस्थित</th><th>छुट्टी</th></tr></thead><tbody>${list||'<tr><td colspan="5">कोई रिकॉर्ड नहीं</td></tr>'}</tbody></table></div>`}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function exportBackup(){download('Digital_World_Coaching_Backup_'+today()+'.json',JSON.stringify(db,null,2),'application/json')}
+function csv(rows){return '\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n')}
+function exportStudents(){download('Student_List.csv',csv([['नाम','अभिभावक','कक्षा','बैच','मोबाइल','गांव','एडमिशन','मासिक फीस'],...db.students.map(s=>[s.name,s.guardian,s.class,batchName(s.batch),s.phone,s.village,s.admission,s.fee])]),'text/csv;charset=utf-8')}
+function exportFees(){download('Fee_Records.csv',csv([['तारीख','विद्यार्थी','महीना','राशि','तरीका'],...db.fees.map(f=>[f.date,student(f.student)?.name,f.month,f.amount,f.method])]),'text/csv;charset=utf-8')}
+function restoreBackup(){const file=$('restoreFile').files[0];if(!file){alert('पहले बैकअप फाइल चुनें।');return}if(!confirm('वर्तमान डेटा बदलकर बैकअप इम्पोर्ट करें?'))return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.students||!x.fees||!x.attendance||!x.tests)throw Error();db=x;save();alert('बैकअप सफलतापूर्वक इम्पोर्ट हुआ।')}catch(e){alert('यह सही बैकअप फाइल नहीं है।')}};r.readAsText(file)}
+function saveSettings(){db.settings.fee=Number($('defaultFee').value)||300;db.settings.capacity=Number($('batchCapacity').value)||15;save();alert('सेटिंग सेव हो गई।')}
+function clearAll(){if(confirm('क्या आप सचमुच सारा डेटा हमेशा के लिए मिटाना चाहते हैं? पहले बैकअप लें।')){localStorage.removeItem(KEY);db={students:[],fees:[],attendance:[],tests:[],settings:{fee:300,capacity:15}};render();alert('डेटा मिटा दिया गया।')}}
+['studentSearch','batchFilter','feeSearch','feeFilterMonth','testSearch'].forEach(x=>$(x).addEventListener('input',render));
+load();$('admissionDate').value=today();$('feeDate').value=today();$('feeMonth').value=monthNow();$('attDate').value=today();$('attMonth').value=monthNow();$('testDate').value=today();$('defaultFee').value=db.settings.fee;$('batchCapacity').value=db.settings.capacity;render();
+</script>
+</body></html>
